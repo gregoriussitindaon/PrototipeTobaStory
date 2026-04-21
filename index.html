@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="dicoding:email" content="gregoriusbugenjovisitindaon@mail.ugm.ac.id">
+<title>TobaStory – Smart Tourism Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --toba-deep:   #0B1E2D;
+    --toba-dark:   #122637;
+    --toba-mid:    #1A3D56;
+    --toba-blue:   #2176AE;
+    --toba-sky:    #3FA4C4;
+    --toba-light:  #7ECDE6;
+    --toba-foam:   #C8EAF5;
+    --gold:        #E4A020;
+    --gold-light:  #F5C842;
+    --gold-muted:  #C88A18;
+    --terra:       #C44B2A;
+    --terra-light: #E87048;
+    --cream:       #FAF6F0;
+    --warm-white:  #FFFDF9;
+    --text-dark:   #0D1B26;
+    --text-mid:    #3D5468;
+    --text-soft:   #7A94A6;
+    --text-light:  #B8CEDC;
+    --green:       #2E8B57;
+    --green-light: #4CAF50;
+    --radius-sm:   8px;
+    --radius-md:   14px;
+    --radius-lg:   22px;
+    --radius-xl:   32px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0A1520;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  /* ── PHONE FRAME ── */
+  .phone-wrap {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--toba-deep);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    border: 3px solid #2A3D50;
+    box-shadow:
+      0 0 0 1px #0A1520,
+      0 40px 80px rgba(0,0,0,0.7),
+      inset 0 0 0 1px rgba(255,255,255,0.04);
+    flex-shrink: 0;
+  }
+  .phone-notch {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 130px; height: 34px; background: #0A1520;
+    border-radius: 0 0 20px 20px; z-index: 100;
+  }
+  .screen {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+  }
+  .screen.active { display: flex; }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px 8px;
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.85);
+    flex-shrink: 0;
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(11,30,45,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; padding: 8px 0 28px;
+    z-index: 50;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 4px; cursor: pointer; padding: 6px 0;
+    transition: all 0.2s;
+  }
+  .nav-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; line-height: 1;
+  }
+  .nav-label {
+    font-size: 10px; font-weight: 500;
+    color: var(--text-soft); transition: color 0.2s;
+  }
+  .nav-item.active .nav-label { color: var(--gold); }
+  .nav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--gold); opacity: 0;
+    transition: opacity 0.2s;
+    margin-top: 2px;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* ════════════════════════════════════
+     SCREEN 1: HOME / MAP
+  ════════════════════════════════════ */
+  #screen-home {
+    background: var(--toba-deep);
+  }
+  .home-header {
+    padding: 48px 24px 16px;
+    background: linear-gradient(180deg, rgba(11,30,45,1) 0%, rgba(11,30,45,0) 100%);
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+  }
+  .home-greeting { font-size: 13px; color: var(--toba-light); font-weight: 400; }
+  .home-title { font-size: 22px; font-weight: 600; color: #fff; margin-top: 2px; }
+  .home-title span { color: var(--gold); }
+
+  .map-area {
+    flex: 1; position: relative; overflow: hidden;
+  }
+
+  /* Lake Toba SVG Map */
+  .lake-map {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #0D2840 0%, #0F3050 40%, #0A2238 100%);
+  }
+  .lake-svg { width: 100%; height: 100%; }
+
+  .map-overlay-bottom {
+    position: absolute; bottom: 70px; left: 0; right: 0; padding: 0 16px 16px;
+    background: linear-gradient(0deg, rgba(11,30,45,0.95) 0%, transparent 100%);
+  }
+
+  /* Search bar */
+  .search-bar {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 50px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px;
+    cursor: pointer; backdrop-filter: blur(10px);
+    margin-bottom: 14px;
+  }
+  .search-bar span { font-size: 14px; color: rgba(255,255,255,0.5); }
+
+  /* Location pins */
+  .pin {
+    position: absolute; cursor: pointer;
+    transform: translate(-50%, -100%);
+    transition: transform 0.2s;
+  }
+  .pin:hover { transform: translate(-50%, -100%) scale(1.1); }
+  .pin-inner {
+    background: var(--gold); border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(228,160,32,0.4);
+  }
+  .pin-inner.blue { background: var(--toba-sky); box-shadow: 0 4px 12px rgba(63,164,196,0.4); }
+  .pin-inner.terra { background: var(--terra-light); box-shadow: 0 4px 12px rgba(232,112,72,0.4); }
+  .pin-icon { transform: rotate(45deg); font-size: 14px; line-height: 1; }
+  .pin-label {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: -22px; white-space: nowrap;
+    background: rgba(11,30,45,0.9); color: #fff;
+    font-size: 10px; font-weight: 500;
+    padding: 3px 8px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* Featured Spots Cards */
+  .spots-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 0 4px 4px; }
+  .spots-scroll::-webkit-scrollbar { display: none; }
+  .spot-card-mini {
+    flex-shrink: 0; width: 140px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: var(--radius-md);
+    overflow: hidden; cursor: pointer;
+    transition: transform 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .spot-card-mini:hover { transform: translateY(-2px); }
+  .spot-card-thumb {
+    height: 80px; position: relative; overflow: hidden;
+  }
+  .spot-card-info { padding: 10px 10px 12px; }
+  .spot-card-name { font-size: 12px; font-weight: 600; color: #fff; line-height: 1.3; }
+  .spot-card-dist { font-size: 11px; color: var(--text-soft); margin-top: 3px; }
+  .spot-card-rating {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 11px; color: var(--gold); margin-top: 4px;
+  }
+
+
+  /* ════════════════════════════════════
+     SCREEN 2: EXPLORE
+  ════════════════════════════════════ */
+  #screen-explore {
+    background: var(--cream);
+    padding-bottom: 80px;
+    overflow-y: auto;
+  }
+  .explore-hero {
+    height: 200px; position: relative; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--toba-deep), var(--toba-mid));
+  }
+  .explore-hero-content {
+    position: absolute; inset: 0; padding: 50px 24px 20px;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    background: linear-gradient(0deg, rgba(11,30,45,0.8) 0%, transparent 60%);
+  }
+  .explore-title-small { font-size: 12px; color: var(--gold); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .explore-title-big { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .explore-subtitle { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  .filter-bar {
+    padding: 16px 20px 8px; display: flex; gap: 8px; overflow-x: auto;
+    background: var(--cream); flex-shrink: 0;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0; padding: 7px 16px; border-radius: 50px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    border: 1.5px solid transparent; transition: all 0.2s;
+    background: #fff; color: var(--text-mid);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .filter-chip.active {
+    background: var(--toba-mid); color: #fff; border-color: transparent;
+  }
+
+  .explore-content { padding: 8px 20px 0; }
+  .section-label {
+    font-size: 12px; font-weight: 600; color: var(--text-soft);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    margin: 16px 0 12px;
+  }
+
+  .destination-card {
+    background: #fff; border-radius: var(--radius-lg);
+    overflow: hidden; margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .destination-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .dest-thumb { height: 160px; position: relative; overflow: hidden; }
+  .dest-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(11,30,45,0.75); color: #fff;
+    font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px;
+    backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.1);
+  }
+  .dest-audio-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--gold); color: var(--toba-deep);
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .dest-info { padding: 16px; }
+  .dest-name { font-size: 16px; font-weight: 600; color: var(--text-dark); }
+  .dest-location { font-size: 13px; color: var(--text-soft); margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+  .dest-meta { display: flex; gap: 16px; margin-top: 12px; }
+  .dest-meta-item { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-mid); }
+  .dest-meta-value { font-weight: 600; color: var(--text-dark); }
+  .dest-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; }
+  .star-row { display: flex; gap: 2px; font-size: 12px; }
+  .dest-story-btn {
+    background: var(--toba-mid); color: #fff;
+    border: none; border-radius: 50px;
+    padding: 7px 14px; font-size: 12px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    font-family: 'DM Sans', sans-serif; transition: background 0.2s;
+  }
+  .dest-story-btn:hover { background: var(--toba-blue); }
+
+  /* ════════════════════════════════════
+     SCREEN 3: DETAIL
+  ════════════════════════════════════ */
+  #screen-detail {
+    background: var(--cream);
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  .detail-hero {
+    height: 280px; position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .detail-back-btn {
+    position: absolute; top: 52px; left: 20px; z-index: 20;
+    width: 38px; height: 38px; background: rgba(0,0,0,0.4);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .detail-save-btn {
+    position: absolute; top: 52px; right: 20px; z-index: 20;
+    width: 38px; height: 38px; background: rgba(0,0,0,0.4);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .detail-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(11,30,45,0.85) 0%, transparent 50%);
+  }
+  .detail-hero-info {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 20px;
+  }
+  .detail-category {
+    display: inline-block; background: var(--gold); color: var(--toba-deep);
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    margin-bottom: 8px; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .detail-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 700; color: #fff; line-height: 1.2;
+  }
+  .detail-loc { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 6px; display: flex; align-items: center; gap: 5px; }
+  .detail-quick-stats {
+    display: flex; gap: 8px; padding: 14px 16px;
+    background: #fff; border-bottom: 1px solid #f0f0f0; flex-shrink: 0;
+  }
+  .quick-stat {
+    flex: 1; text-align: center; padding: 10px 4px;
+    border-right: 1px solid #f0f0f0;
+  }
+  .quick-stat:last-child { border-right: none; }
+  .quick-stat-val { font-size: 16px; font-weight: 700; color: var(--toba-mid); }
+  .quick-stat-lbl { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+  .detail-body { padding: 0 20px; }
+
+  /* Audio Player Card */
+  .audio-card {
+    margin: 20px 0;
+    background: linear-gradient(135deg, var(--toba-deep), var(--toba-mid));
+    border-radius: var(--radius-lg); padding: 20px;
+    position: relative; overflow: hidden;
+  }
+  .audio-card::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(63,164,196,0.12); pointer-events: none;
+  }
+  .audio-card-title { font-size: 12px; color: var(--toba-light); font-weight: 500; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .audio-story-title { font-family: 'Cormorant Garamond', serif; font-size: 19px; font-weight: 600; color: #fff; line-height: 1.3; margin-bottom: 14px; }
+  .audio-waveform { display: flex; align-items: center; gap: 3px; height: 36px; margin-bottom: 14px; }
+  .wave-bar {
+    background: rgba(255,255,255,0.25); border-radius: 2px;
+    width: 3px; flex-shrink: 0;
+    animation: waveAnim 0.8s ease-in-out infinite alternate;
+  }
+  .wave-bar.active { background: var(--gold-light); }
+  @keyframes waveAnim {
+    from { height: 6px; }
+    to { height: var(--h, 26px); }
+  }
+  .audio-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .audio-play-btn {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--gold); color: var(--toba-deep);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; border: none;
+    box-shadow: 0 4px 14px rgba(228,160,32,0.35);
+    transition: transform 0.15s; flex-shrink: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .audio-play-btn:hover { transform: scale(1.05); }
+  .audio-progress-wrap { flex: 1; }
+  .audio-progress-bar { height: 3px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+  .audio-progress-fill { height: 100%; background: var(--gold); border-radius: 2px; width: 38%; transition: width 0.1s; }
+  .audio-time { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+  .audio-lang-row { display: flex; gap: 8px; }
+  .lang-chip {
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.6);
+    background: transparent; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .lang-chip.active { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  .info-section { margin-bottom: 20px; }
+  .info-section-title { font-size: 15px; font-weight: 600; color: var(--text-dark); margin-bottom: 12px; }
+  .info-desc { font-size: 14px; color: var(--text-mid); line-height: 1.7; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .info-item {
+    background: #fff; border-radius: var(--radius-md);
+    padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .info-item-icon { font-size: 20px; margin-bottom: 6px; }
+  .info-item-label { font-size: 11px; color: var(--text-soft); }
+  .info-item-val { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-top: 2px; }
+
+  /* Reviews */
+  .review-card {
+    background: #fff; border-radius: var(--radius-md);
+    padding: 14px; margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .review-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .review-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  .review-date { font-size: 11px; color: var(--text-soft); }
+  .review-text { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+  .review-stars { font-size: 12px; display: flex; gap: 1px; margin-top: 4px; }
+
+  /* ════════════════════════════════════
+     SCREEN 4: REKOMENDASI
+  ════════════════════════════════════ */
+  #screen-reko {
+    background: var(--warm-white);
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  .reko-header {
+    padding: 50px 24px 20px;
+    background: linear-gradient(160deg, var(--toba-deep), var(--toba-mid));
+    flex-shrink: 0;
+  }
+  .reko-ai-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(228,160,32,0.15); color: var(--gold-light);
+    border: 1px solid rgba(228,160,32,0.25);
+    padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-light); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .reko-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: #fff; line-height: 1.3; }
+  .reko-subtitle { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 6px; }
+
+  .pref-section { padding: 20px; }
+  .pref-title { font-size: 14px; font-weight: 600; color: var(--text-dark); margin-bottom: 12px; }
+  .pref-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pref-chip {
+    padding: 8px 16px; border-radius: 50px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; border: 1.5px solid #E0E8F0;
+    background: #fff; color: var(--text-mid); display: flex; align-items: center; gap: 6px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .pref-chip.selected { background: var(--toba-mid); color: #fff; border-color: transparent; }
+
+  .reko-list { padding: 0 20px; }
+  .reko-card {
+    background: #fff; border-radius: var(--radius-lg); overflow: hidden;
+    margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    display: flex; cursor: pointer; transition: transform 0.2s;
+  }
+  .reko-card:hover { transform: translateX(2px); }
+  .reko-thumb { width: 100px; flex-shrink: 0; position: relative; overflow: hidden; }
+  .reko-info { flex: 1; padding: 14px; }
+  .reko-name { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+  .reko-match {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+    background: #EBF8EE; color: var(--green);
+    padding: 3px 8px; border-radius: 20px; margin-top: 5px;
+  }
+  .reko-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .reko-tag {
+    font-size: 11px; color: var(--text-soft);
+    background: #F5F7FA; padding: 3px 8px; border-radius: 20px;
+  }
+  .reko-dist { font-size: 12px; color: var(--text-soft); margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+
+  /* ════════════════════════════════════
+     SCREEN 5: PROFIL
+  ════════════════════════════════════ */
+  #screen-profile {
+    background: var(--warm-white);
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  .profile-hero {
+    padding: 50px 24px 24px;
+    background: linear-gradient(160deg, var(--toba-deep), var(--toba-mid));
+    display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+  }
+  .profile-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--terra-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #fff; font-weight: 700; font-family: 'Cormorant Garamond', serif;
+    border: 3px solid rgba(255,255,255,0.2);
+    margin-bottom: 12px;
+  }
+  .profile-name { font-size: 18px; font-weight: 600; color: #fff; }
+  .profile-email { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+  .profile-stats { display: flex; gap: 0; margin-top: 20px; background: rgba(255,255,255,0.06); border-radius: var(--radius-md); overflow: hidden; width: 100%; }
+  .pstat { flex: 1; text-align: center; padding: 14px 8px; border-right: 1px solid rgba(255,255,255,0.08); }
+  .pstat:last-child { border-right: none; }
+  .pstat-val { font-size: 20px; font-weight: 700; color: #fff; }
+  .pstat-lbl { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+
+  .profile-body { padding: 20px; }
+  .profile-section { margin-bottom: 24px; }
+  .profile-section-title { font-size: 13px; font-weight: 600; color: var(--text-soft); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .profile-menu-item {
+    display: flex; align-items: center; gap: 14px;
+    background: #fff; padding: 14px 16px; border-radius: var(--radius-md);
+    margin-bottom: 8px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    transition: transform 0.15s;
+  }
+  .profile-menu-item:hover { transform: translateX(2px); }
+  .menu-icon { width: 38px; height: 38px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .menu-text { flex: 1; }
+  .menu-title { font-size: 14px; font-weight: 500; color: var(--text-dark); }
+  .menu-subtitle { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+  .menu-arrow { font-size: 16px; color: var(--text-light); }
+
+  /* Bookmark list */
+  .bookmark-scroll { display: flex; gap: 10px; overflow-x: auto; }
+  .bookmark-scroll::-webkit-scrollbar { display: none; }
+  .bookmark-card {
+    flex-shrink: 0; width: 120px; border-radius: var(--radius-md);
+    overflow: hidden; cursor: pointer;
+  }
+  .bookmark-thumb { height: 80px; position: relative; }
+  .bookmark-name { font-size: 11px; font-weight: 500; color: var(--text-dark); padding: 8px; background: #fff; }
+
+  /* ════════════════════════════════════
+     GRADIENTS / BACKGROUNDS
+  ════════════════════════════════════ */
+  .bg-tomok { background: linear-gradient(135deg, #2C5F3E, #4A9165); }
+  .bg-sipiso { background: linear-gradient(135deg, #1E5A8A, #2F8FBF); }
+  .bg-samosir { background: linear-gradient(135deg, #3B6EA6, #5B9FD4); }
+  .bg-ambarita { background: linear-gradient(135deg, #7A4A1E, #B87338); }
+  .bg-parbaba { background: linear-gradient(135deg, #1A7A5E, #2CA87D); }
+  .bg-tele { background: linear-gradient(135deg, #3D2B6B, #6A4DAF); }
+  .bg-siallagan { background: linear-gradient(135deg, #5C3D12, #A06B28); }
+  .bg-museum { background: linear-gradient(135deg, #1E3A6E, #3264B5); }
+
+  /* ── SIDE PANEL (Desktop info) ── */
+  .side-panel {
+    width: 280px; flex-shrink: 0;
+    display: flex; flex-direction: column; gap: 16px;
+    align-self: flex-start;
+    position: sticky; top: 40px;
+  }
+  .panel-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px; padding: 20px;
+    color: #fff;
+  }
+  .panel-card-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+  .panel-card-body { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.7; }
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .feature-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.4; }
+  .feature-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .screen-nav { display: flex; flex-direction: column; gap: 6px; }
+  .screen-nav-btn {
+    padding: 10px 16px; border-radius: 10px; font-size: 13px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.6); cursor: pointer; text-align: left;
+    font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .screen-nav-btn:hover, .screen-nav-btn.active { background: rgba(228,160,32,0.1); color: var(--gold); border-color: rgba(228,160,32,0.2); }
+
+  .logo-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .logo-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--toba-sky), var(--toba-blue));
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .logo-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; color: #fff; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  /* ── FLOATING AI CHIP on home ── */
+  .ai-chip {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(11,30,45,0.85); backdrop-filter: blur(12px);
+    border: 1px solid rgba(228,160,32,0.3); border-radius: 30px;
+    padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+    color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap;
+    pointer-events: none;
+    animation: floatUp 3s ease-in-out infinite;
+  }
+  @keyframes floatUp {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50% { transform: translate(-50%, calc(-50% - 6px)); }
+  }
+
+  /* ── SCREEN TRANSITION ── */
+  .screen { animation: screenIn 0.25s ease; }
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 720px) {
+    .phone-wrap { flex-direction: column; align-items: center; }
+    .side-panel { width: 100%; max-width: 390px; position: static; }
+    body { padding: 20px 12px 40px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+
+  <!-- SIDE PANEL (Desktop) -->
+  <div class="side-panel">
+    <div class="panel-card">
+      <div class="logo-wrap">
+        <div class="logo-mark">🌊</div>
+        <div>
+          <div class="logo-name">TobaStory</div>
+          <div class="logo-sub">Smart Tourism Experience</div>
+        </div>
+      </div>
+      <p class="panel-card-body">Aplikasi wisata cerdas untuk kawasan Danau Toba — memadukan audio storytelling, peta interaktif, dan AI.</p>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-card-title">Navigasi Prototipe</div>
+      <div class="screen-nav">
+        <button class="screen-nav-btn active" onclick="showScreen('home', this)">🗺️ Beranda & Peta</button>
+        <button class="screen-nav-btn" onclick="showScreen('explore', this)">🔍 Jelajahi Destinasi</button>
+        <button class="screen-nav-btn" onclick="showScreen('detail', this)">🏛️ Detail & Audio Story</button>
+        <button class="screen-nav-btn" onclick="showScreen('reko', this)">✨ Rekomendasi AI</button>
+        <button class="screen-nav-btn" onclick="showScreen('profile', this)">👤 Profil Pengguna</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-card-title">Fitur Utama</div>
+      <ul class="feature-list">
+        <li><span class="feature-icon">🎙️</span>Audio storytelling sejarah & legenda setiap destinasi</li>
+        <li><span class="feature-icon">🗺️</span>Peta interaktif dengan rute & jarak antar objek wisata</li>
+        <li><span class="feature-icon">🤖</span>Rekomendasi cerdas berbasis preferensi & lokasi</li>
+        <li><span class="feature-icon">⭐</span>Review & rating dari sesama wisatawan</li>
+        <li><span class="feature-icon">📊</span>Dashboard pengelola destinasi</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone" id="phone">
+    <div class="phone-notch"></div>
+
+    <!-- ══════════════ HOME ══════════════ -->
+    <div class="screen active" id="screen-home">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="4" width="3" height="7" rx="1" fill="white" opacity="0.5"/><rect x="4" y="2.5" width="3" height="8.5" rx="1" fill="white" opacity="0.6"/><rect x="8" y="1" width="3" height="10" rx="1" fill="white" opacity="0.8"/><rect x="12" y="0" width="3" height="11" rx="1" fill="white"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="white"><path d="M7.5 2.2C9.7 2.2 11.7 3.1 13.1 4.6L14.5 3.2C12.7 1.2 10.2 0 7.5 0S2.3 1.2 0.5 3.2L1.9 4.6C3.3 3.1 5.3 2.2 7.5 2.2Z" opacity="0.5"/><path d="M7.5 5C8.9 5 10.1 5.6 11 6.5L12.4 5.1C11.1 3.8 9.4 3 7.5 3S3.9 3.8 2.6 5.1L4 6.5C4.9 5.6 6.1 5 7.5 5Z" opacity="0.75"/><circle cx="7.5" cy="9.5" r="1.5"/></svg>
+          <svg width="25" height="11" viewBox="0 0 25 11" fill="none"><rect x="0" y="1" width="22" height="9" rx="2" stroke="white" stroke-opacity="0.4" stroke-width="1.2"/><rect x="23.5" y="3.5" width="1.5" height="4" rx="0.75" fill="white" fill-opacity="0.4"/><rect x="1.5" y="2.5" width="16" height="6" rx="1" fill="white"/></svg>
+        </div>
+      </div>
+
+      <!-- Floating header -->
+      <div class="home-header">
+        <div class="home-greeting">Selamat datang di</div>
+        <div class="home-title">Danau <span>Toba</span> 🌊</div>
+      </div>
+
+      <!-- Map Area -->
+      <div class="map-area">
+        <div class="lake-map">
+          <!-- Lake Toba SVG Map -->
+          <svg class="lake-svg" viewBox="0 0 390 580" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="lakeGrad" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#1E6B9E" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#0D3D5E" stop-opacity="0.9"/>
+              </radialGradient>
+              <radialGradient id="islandGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#2E6B42"/>
+                <stop offset="100%" stop-color="#1A4228"/>
+              </radialGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="rgba(0,0,0,0.3)"/></filter>
+            </defs>
+
+            <!-- Background mountains / terrain -->
+            <ellipse cx="195" cy="300" rx="210" ry="280" fill="#1A3D28" opacity="0.3"/>
+            <path d="M 30 150 Q 80 100 150 130 Q 200 90 260 120 Q 340 80 380 140" fill="none" stroke="#2E5A40" stroke-width="40" stroke-linecap="round" opacity="0.4"/>
+            <path d="M 10 400 Q 60 360 130 390 Q 180 360 240 380 Q 310 350 380 390" fill="none" stroke="#2E5A40" stroke-width="40" stroke-linecap="round" opacity="0.4"/>
+
+            <!-- Lake Toba outline (simplified) -->
+            <path d="M 80 180 C 60 160, 50 140, 70 120
+                     C 90 100, 130 110, 160 105
+                     C 200 98, 240 90, 280 100
+                     C 320 108, 340 120, 350 140
+                     C 360 160, 350 190, 340 210
+                     C 330 240, 310 260, 300 290
+                     C 290 320, 295 350, 285 380
+                     C 275 410, 250 430, 220 435
+                     C 190 440, 160 435, 140 420
+                     C 120 405, 110 385, 100 360
+                     C 90 335, 85 310, 80 280
+                     C 75 250, 70 210, 80 180Z"
+                  fill="url(#lakeGrad)" opacity="0.85" filter="url(#shadow)"/>
+
+            <!-- Lake shimmer lines -->
+            <path d="M 120 220 Q 180 215 240 220" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <path d="M 110 250 Q 185 245 255 250" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <path d="M 105 280 Q 190 275 265 280" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <path d="M 110 310 Q 190 305 260 308" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <path d="M 115 340 Q 190 336 250 338" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+            <!-- Samosir Island -->
+            <path d="M 150 230 C 140 215, 150 200, 170 195
+                     C 190 188, 220 192, 240 200
+                     C 260 208, 270 225, 265 245
+                     C 260 265, 245 280, 225 285
+                     C 205 290, 180 285, 165 272
+                     C 150 259, 148 247, 150 230Z"
+                  fill="url(#islandGrad)" opacity="0.9"/>
+            <text x="205" y="242" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="9" font-family="DM Sans, sans-serif" font-weight="500">Pulau Samosir</text>
+
+            <!-- Grid lines (map feel) -->
+            <line x1="0" y1="150" x2="390" y2="150" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+            <line x1="0" y1="250" x2="390" y2="250" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+            <line x1="0" y1="350" x2="390" y2="350" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+            <line x1="130" y1="0" x2="130" y2="580" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+            <line x1="260" y1="0" x2="260" y2="580" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          </svg>
+
+          <!-- Location Pins -->
+          <div class="pin" style="left:30%;top:23%" onclick="showScreen('detail')">
+            <div class="pin-inner">
+              <span class="pin-icon">🏛️</span>
+            </div>
+            <div class="pin-label">Desa Tomok</div>
+          </div>
+          <div class="pin" style="left:62%;top:17%" onclick="showScreen('detail')">
+            <div class="pin-inner blue">
+              <span class="pin-icon">💧</span>
+            </div>
+            <div class="pin-label">Sipiso-piso</div>
+          </div>
+          <div class="pin" style="left:72%;top:46%" onclick="showScreen('detail')">
+            <div class="pin-inner terra">
+              <span class="pin-icon">⛵</span>
+            </div>
+            <div class="pin-label">Pantai Parbaba</div>
+          </div>
+          <div class="pin" style="left:42%;top:56%" onclick="showScreen('detail')">
+            <div class="pin-inner">
+              <span class="pin-icon">🗿</span>
+            </div>
+            <div class="pin-label">Ambarita</div>
+          </div>
+          <div class="pin" style="left:18%;top:50%" onclick="showScreen('detail')">
+            <div class="pin-inner blue">
+              <span class="pin-icon">🔭</span>
+            </div>
+            <div class="pin-label">Menara Tele</div>
+          </div>
+
+          <!-- AI floating chip -->
+          <div class="ai-chip" style="top:68%;left:50%">
+            <div class="ai-dot"></div>
+            AI menemukan 3 spot untuk Anda ✨
+          </div>
+        </div>
+
+        <!-- Bottom overlay with search & cards -->
+        <div class="map-overlay-bottom">
+          <!-- Search Bar -->
+          <div class="search-bar" onclick="showScreen('explore')">
+            <span>🔍</span>
+            <span>Cari destinasi wisata...</span>
+          </div>
+
+          <!-- Quick spot cards -->
+          <div class="spots-scroll">
+            <div class="spot-card-mini" onclick="showScreen('detail')">
+              <div class="spot-card-thumb bg-tomok">
+                <div style="position:absolute;bottom:6px;left:8px;font-size:22px">🏛️</div>
+              </div>
+              <div class="spot-card-info">
+                <div class="spot-card-name">Desa Tomok</div>
+                <div class="spot-card-dist">📍 2.4 km</div>
+                <div class="spot-card-rating">★★★★★ <span style="color:rgba(255,255,255,0.4)">4.8</span></div>
+              </div>
+            </div>
+            <div class="spot-card-mini" onclick="showScreen('detail')">
+              <div class="spot-card-thumb bg-sipiso">
+                <div style="position:absolute;bottom:6px;left:8px;font-size:22px">💧</div>
+              </div>
+              <div class="spot-card-info">
+                <div class="spot-card-name">Air Terjun Sipiso-piso</div>
+                <div class="spot-card-dist">📍 18 km</div>
+                <div class="spot-card-rating">★★★★★ <span style="color:rgba(255,255,255,0.4)">4.9</span></div>
+              </div>
+            </div>
+            <div class="spot-card-mini" onclick="showScreen('detail')">
+              <div class="spot-card-thumb bg-parbaba">
+                <div style="position:absolute;bottom:6px;left:8px;font-size:22px">⛵</div>
+              </div>
+              <div class="spot-card-info">
+                <div class="spot-card-name">Pantai Parbaba</div>
+                <div class="spot-card-dist">📍 8 km</div>
+                <div class="spot-card-rating">★★★★☆ <span style="color:rgba(255,255,255,0.4)">4.5</span></div>
+              </div>
+            </div>
+            <div class="spot-card-mini" onclick="showScreen('detail')">
+              <div class="spot-card-thumb bg-tele">
+                <div style="position:absolute;bottom:6px;left:8px;font-size:22px">🔭</div>
+              </div>
+              <div class="spot-card-info">
+                <div class="spot-card-name">Menara Tele</div>
+                <div class="spot-card-dist">📍 14 km</div>
+                <div class="spot-card-rating">★★★★☆ <span style="color:rgba(255,255,255,0.4)">4.3</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item active" onclick="showScreen('home',null,'home')">
+          <div class="nav-icon">🗺️</div>
+          <div class="nav-label">Beranda</div>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showScreen('explore',null,'explore')">
+          <div class="nav-icon">🔍</div>
+          <div class="nav-label">Jelajahi</div>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showScreen('reko',null,'reko')">
+          <div class="nav-icon">✨</div>
+          <div class="nav-label">Rekomendasi</div>
+          <div class="nav-dot"></div>
+        </div>
+        <div class="nav-item" onclick="showScreen('profile',null,'profile')">
+          <div class="nav-icon">👤</div>
+          <div class="nav-label">Profil</div>
+          <div class="nav-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ EXPLORE ══════════════ -->
+    <div class="screen" id="screen-explore">
+      <div class="status-bar" style="background:linear-gradient(180deg,var(--toba-deep),transparent);position:absolute;top:0;left:0;right:0;z-index:20">
+        <span>9:41</span>
+        <div class="status-icons"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="4" width="3" height="7" rx="1" fill="white" opacity="0.5"/><rect x="4" y="2.5" width="3" height="8.5" rx="1" fill="white" opacity="0.6"/><rect x="8" y="1" width="3" height="10" rx="1" fill="white" opacity="0.8"/><rect x="12" y="0" width="3" height="11" rx="1" fill="white"/></svg></div>
+      </div>
+
+      <div class="explore-hero">
+        <svg viewBox="0 0 390 200" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%">
+          <defs>
+            <radialGradient id="eh" cx="30%" cy="60%" r="70%">
+              <stop offset="0%" stop-color="#2B7FBF" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#0B1E2D" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="390" height="200" fill="url(#eh)"/>
+          <path d="M0 120 Q60 100 120 115 Q180 130 240 110 Q300 90 390 105V200H0Z" fill="rgba(30,93,86,0.25)"/>
+          <path d="M0 150 Q80 135 160 145 Q240 155 320 138 Q360 130 390 140V200H0Z" fill="rgba(20,70,60,0.3)"/>
+        </svg>
+        <div class="explore-hero-content">
+          <div class="explore-title-small">Kawasan Danau Toba</div>
+          <div class="explore-title-big">Jelajahi<br>Destinasi Wisata</div>
+          <div class="explore-subtitle">8 destinasi unggulan tersedia</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-chip active">Semua</div>
+        <div class="filter-chip">Alam</div>
+        <div class="filter-chip">Budaya</div>
+        <div class="filter-chip">Sejarah</div>
+        <div class="filter-chip">Pantai</div>
+        <div class="filter-chip">Kuliner</div>
+      </div>
+
+      <div class="explore-content" style="overflow-y:auto;flex:1">
+        <div class="section-label">🔥 Terpopuler</div>
+
+        <div class="destination-card" onclick="showScreen('detail')">
+          <div class="dest-thumb bg-sipiso">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px">💧</div>
+            <div class="dest-badge">Alam</div>
+            <div class="dest-audio-badge">🎙️ Audio</div>
+          </div>
+          <div class="dest-info">
+            <div class="dest-name">Air Terjun Sipiso-piso</div>
+            <div class="dest-location">📍 Kabupaten Karo · 120 m</div>
+            <div class="dest-meta">
+              <div class="dest-meta-item">🎫 <span class="dest-meta-value">Rp 10.000</span></div>
+              <div class="dest-meta-item">🕐 <span class="dest-meta-value">08.00–17.00</span></div>
+              <div class="dest-meta-item">👥 <span class="dest-meta-value">2.4k review</span></div>
+            </div>
+            <div class="dest-footer">
+              <div class="star-row">⭐⭐⭐⭐⭐ <span style="font-size:12px;color:var(--text-mid);margin-left:4px">4.9</span></div>
+              <button class="dest-story-btn" onclick="event.stopPropagation();showScreen('detail')">🎙️ Cerita</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="destination-card" onclick="showScreen('detail')">
+          <div class="dest-thumb bg-tomok">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px">🏛️</div>
+            <div class="dest-badge">Budaya</div>
+            <div class="dest-audio-badge">🎙️ Audio</div>
+          </div>
+          <div class="dest-info">
+            <div class="dest-name">Desa Tomok</div>
+            <div class="dest-location">📍 Samosir · 2.4 km</div>
+            <div class="dest-meta">
+              <div class="dest-meta-item">🎫 <span class="dest-meta-value">Gratis</span></div>
+              <div class="dest-meta-item">🕐 <span class="dest-meta-value">08.00–17.00</span></div>
+              <div class="dest-meta-item">👥 <span class="dest-meta-value">3.1k review</span></div>
+            </div>
+            <div class="dest-footer">
+              <div class="star-row">⭐⭐⭐⭐⭐ <span style="font-size:12px;color:var(--text-mid);margin-left:4px">4.8</span></div>
+              <button class="dest-story-btn" onclick="event.stopPropagation();showScreen('detail')">🎙️ Cerita</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="destination-card" onclick="showScreen('detail')">
+          <div class="dest-thumb bg-ambarita">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px">🗿</div>
+            <div class="dest-badge">Sejarah</div>
+            <div class="dest-audio-badge">🎙️ Audio</div>
+          </div>
+          <div class="dest-info">
+            <div class="dest-name">Desa Ambarita</div>
+            <div class="dest-location">📍 Samosir · 5.8 km</div>
+            <div class="dest-meta">
+              <div class="dest-meta-item">🎫 <span class="dest-meta-value">Rp 5.000</span></div>
+              <div class="dest-meta-item">🕐 <span class="dest-meta-value">08.00–16.00</span></div>
+              <div class="dest-meta-item">👥 <span class="dest-meta-value">1.8k review</span></div>
+            </div>
+            <div class="dest-footer">
+              <div class="star-row">⭐⭐⭐⭐☆ <span style="font-size:12px;color:var(--text-mid);margin-left:4px">4.6</span></div>
+              <button class="dest-story-btn" onclick="event.stopPropagation();showScreen('detail')">🎙️ Cerita</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="destination-card" onclick="showScreen('detail')">
+          <div class="dest-thumb bg-parbaba">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px">⛵</div>
+            <div class="dest-badge">Pantai</div>
+            <div class="dest-audio-badge">🎙️ Audio</div>
+          </div>
+          <div class="dest-info">
+            <div class="dest-name">Pantai Parbaba</div>
+            <div class="dest-location">📍 Samosir · 8.2 km</div>
+            <div class="dest-meta">
+              <div class="dest-meta-item">🎫 <span class="dest-meta-value">Rp 10.000</span></div>
+              <div class="dest-meta-item">🕐 <span class="dest-meta-value">07.00–18.00</span></div>
+              <div class="dest-meta-item">👥 <span class="dest-meta-value">980 review</span></div>
+            </div>
+            <div class="dest-footer">
+              <div class="star-row">⭐⭐⭐⭐☆ <span style="font-size:12px;color:var(--text-mid);margin-left:4px">4.5</span></div>
+              <button class="dest-story-btn" onclick="event.stopPropagation();showScreen('detail')">🎙️ Cerita</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="showScreen('home',null,'home')"><div class="nav-icon">🗺️</div><div class="nav-label">Beranda</div><div class="nav-dot"></div></div>
+        <div class="nav-item active" onclick="showScreen('explore',null,'explore')"><div class="nav-icon">🔍</div><div class="nav-label">Jelajahi</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('reko',null,'reko')"><div class="nav-icon">✨</div><div class="nav-label">Rekomendasi</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('profile',null,'profile')"><div class="nav-icon">👤</div><div class="nav-label">Profil</div><div class="nav-dot"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ DETAIL ══════════════ -->
+    <div class="screen" id="screen-detail">
+      <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:20"><span>9:41</span><div class="status-icons"></div></div>
+
+      <div style="overflow-y:auto;flex:1;padding-bottom:80px">
+        <div class="detail-hero bg-sipiso">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px">💧</div>
+          <div class="detail-hero-overlay"></div>
+          <div class="detail-back-btn" onclick="showScreen('explore')">←</div>
+          <div class="detail-save-btn" id="saveBtn" onclick="toggleSave()">🤍</div>
+          <div class="detail-hero-info">
+            <span class="detail-category">Alam · Wisata Air</span>
+            <div class="detail-name">Air Terjun Sipiso-piso</div>
+            <div class="detail-loc">📍 Kabupaten Karo, Sumatera Utara · 18 km dari posisi Anda</div>
+          </div>
+        </div>
+
+        <div class="detail-quick-stats">
+          <div class="quick-stat"><div class="quick-stat-val">4.9</div><div class="quick-stat-lbl">Rating</div></div>
+          <div class="quick-stat"><div class="quick-stat-val">120m</div><div class="quick-stat-lbl">Ketinggian</div></div>
+          <div class="quick-stat"><div class="quick-stat-val">2.4k</div><div class="quick-stat-lbl">Ulasan</div></div>
+          <div class="quick-stat"><div class="quick-stat-val">Rp 10k</div><div class="quick-stat-lbl">Tiket</div></div>
+        </div>
+
+        <div class="detail-body">
+
+          <!-- AUDIO PLAYER -->
+          <div class="audio-card">
+            <div class="audio-card-title">🎙️ AUDIO STORYTELLING</div>
+            <div class="audio-story-title">Legenda Sipiso-piso &amp; Keajaiban Air Terjun Tertinggi Sumatera</div>
+
+            <div class="audio-waveform" id="waveform"></div>
+
+            <div class="audio-controls">
+              <button class="audio-play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+              <div class="audio-progress-wrap">
+                <div class="audio-progress-bar">
+                  <div class="audio-progress-fill" id="progressFill"></div>
+                </div>
+                <div class="audio-time">
+                  <span id="currentTime">0:00</span>
+                  <span>1:45</span>
+                </div>
+              </div>
+              <div style="font-size:14px;color:rgba(255,255,255,0.5);cursor:pointer">⏭</div>
+            </div>
+
+            <div class="audio-lang-row">
+              <button class="lang-chip active">🇮🇩 Indonesia</button>
+              <button class="lang-chip" onclick="switchLang(this)">🇬🇧 English</button>
+              <button class="lang-chip" onclick="switchLang(this)">🏡 Batak</button>
+            </div>
+          </div>
+
+          <!-- INFO SECTION -->
+          <div class="info-section">
+            <div class="info-section-title">Tentang Destinasi</div>
+            <div class="info-desc">Air Terjun Sipiso-piso merupakan air terjun tertinggi di Sumatera dengan ketinggian mencapai 120 meter. Terletak di tepi Danau Toba, air terjun ini menawarkan pemandangan dramatis yang memukau. Menurut legenda Batak, air terjun ini berkaitan erat dengan kisah seorang putri yang berubah menjadi ular karena kutukan.</div>
+          </div>
+
+          <div class="info-grid" style="margin-bottom:20px">
+            <div class="info-item">
+              <div class="info-item-icon">⏰</div>
+              <div class="info-item-label">Jam Buka</div>
+              <div class="info-item-val">08.00–17.00</div>
+            </div>
+            <div class="info-item">
+              <div class="info-item-icon">🎫</div>
+              <div class="info-item-label">Harga Tiket</div>
+              <div class="info-item-val">Rp 10.000</div>
+            </div>
+            <div class="info-item">
+              <div class="info-item-icon">🚗</div>
+              <div class="info-item-label">Jarak dari Anda</div>
+              <div class="info-item-val">18 km</div>
+            </div>
+            <div class="info-item">
+              <div class="info-item-icon">📞</div>
+              <div class="info-item-label">Kontak Pengelola</div>
+              <div class="info-item-val">+62 813-xxxx</div>
+            </div>
+          </div>
+
+          <!-- Nearby Spots -->
+          <div class="info-section">
+            <div class="info-section-title" style="margin-bottom:10px">🗺️ Spot Terdekat</div>
+            <div class="spots-scroll">
+              <div class="spot-card-mini" onclick="showScreen('detail')" style="background:#fff;border:1px solid #eee">
+                <div class="spot-card-thumb bg-tomok"><div style="position:absolute;bottom:4px;left:6px;font-size:18px">🏛️</div></div>
+                <div class="spot-card-info"><div class="spot-card-name" style="color:var(--text-dark)">Desa Tomok</div><div class="spot-card-dist" style="color:var(--text-soft)">📍 22 km</div></div>
+              </div>
+              <div class="spot-card-mini" onclick="showScreen('detail')" style="background:#fff;border:1px solid #eee">
+                <div class="spot-card-thumb bg-tele"><div style="position:absolute;bottom:4px;left:6px;font-size:18px">🔭</div></div>
+                <div class="spot-card-info"><div class="spot-card-name" style="color:var(--text-dark)">Menara Tele</div><div class="spot-card-dist" style="color:var(--text-soft)">📍 28 km</div></div>
+              </div>
+              <div class="spot-card-mini" onclick="showScreen('detail')" style="background:#fff;border:1px solid #eee">
+                <div class="spot-card-thumb bg-samosir"><div style="position:absolute;bottom:4px;left:6px;font-size:18px">⛵</div></div>
+                <div class="spot-card-info"><div class="spot-card-name" style="color:var(--text-dark)">Pulau Samosir</div><div class="spot-card-dist" style="color:var(--text-soft)">📍 35 km</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REVIEWS -->
+          <div class="info-section">
+            <div class="info-section-title">⭐ Ulasan Wisatawan</div>
+            <div class="review-card">
+              <div class="review-header">
+                <div class="review-avatar" style="background:linear-gradient(135deg,#2B7FBF,#1E5A8A)">SR</div>
+                <div>
+                  <div class="review-name">Siti Rahayu</div>
+                  <div class="review-date">3 hari lalu</div>
+                  <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                </div>
+              </div>
+              <div class="review-text">Audio ceritanya keren banget! Baru tahu ada legenda di balik air terjun ini. Viewnya sangat indah, apalagi saat pagi hari.</div>
+            </div>
+            <div class="review-card">
+              <div class="review-header">
+                <div class="review-avatar" style="background:linear-gradient(135deg,#C44B2A,#A03520)">BM</div>
+                <div>
+                  <div class="review-name">Budi Maulana</div>
+                  <div class="review-date">1 minggu lalu</div>
+                  <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                </div>
+              </div>
+              <div class="review-text">Peta interaktifnya sangat membantu navigasi. Rekomendasi AI mengarahkan kami ke tempat yang tepat sesuai waktu kunjungan.</div>
+            </div>
+          </div>
+
+          <button style="width:100%;padding:14px;background:var(--toba-mid);color:#fff;border:none;border-radius:var(--radius-lg);font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:10px">
+            🗺️ Mulai Navigasi ke Sini
+          </button>
+          <button style="width:100%;padding:14px;background:#fff;color:var(--toba-mid);border:2px solid var(--toba-mid);border-radius:var(--radius-lg);font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-bottom:20px">
+            📤 Bagikan Destinasi Ini
+          </button>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="showScreen('home',null,'home')"><div class="nav-icon">🗺️</div><div class="nav-label">Beranda</div><div class="nav-dot"></div></div>
+        <div class="nav-item active" onclick="showScreen('explore',null,'explore')"><div class="nav-icon">🔍</div><div class="nav-label">Jelajahi</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('reko',null,'reko')"><div class="nav-icon">✨</div><div class="nav-label">Rekomendasi</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('profile',null,'profile')"><div class="nav-icon">👤</div><div class="nav-label">Profil</div><div class="nav-dot"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ REKOMENDASI ══════════════ -->
+    <div class="screen" id="screen-reko">
+      <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:20"><span>9:41</span><div class="status-icons"></div></div>
+      <div style="overflow-y:auto;flex:1;padding-bottom:80px">
+        <div class="reko-header">
+          <div class="reko-ai-badge"><div class="ai-dot"></div>AI Recommendation Engine</div>
+          <div class="reko-title">Rekomendasi<br>Khusus Untuk Anda</div>
+          <div class="reko-subtitle">Berdasarkan preferensi &amp; lokasi Anda saat ini</div>
+        </div>
+
+        <div class="pref-section">
+          <div class="pref-title">Minat Wisata Anda</div>
+          <div class="pref-chips">
+            <button class="pref-chip selected">🌿 Alam</button>
+            <button class="pref-chip selected">🏛️ Budaya</button>
+            <button class="pref-chip">🗿 Sejarah</button>
+            <button class="pref-chip selected">📸 Fotografi</button>
+            <button class="pref-chip">🏊 Pantai</button>
+            <button class="pref-chip">🍽️ Kuliner</button>
+          </div>
+        </div>
+
+        <div style="padding: 0 20px 12px;">
+          <div style="background:linear-gradient(135deg,#EAF7F0,#D4F0E4);border-radius:var(--radius-md);padding:14px;border:1px solid #B8E8D0;">
+            <div style="font-size:12px;font-weight:700;color:#2E8B57;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:6px">🤖 AI menemukan untuk Anda</div>
+            <div style="font-size:13px;color:#1A5C3A;line-height:1.6">Berdasarkan minat <strong>Alam &amp; Budaya</strong>, rating tertinggi, dan radius 50km dari posisi Anda — berikut 4 destinasi yang paling cocok hari ini.</div>
+          </div>
+        </div>
+
+        <div class="reko-list">
+          <div class="reko-card" onclick="showScreen('detail')">
+            <div class="reko-thumb bg-sipiso" style="display:flex;align-items:center;justify-content:center;font-size:36px">💧</div>
+            <div class="reko-info">
+              <div class="reko-name">Air Terjun Sipiso-piso</div>
+              <div class="reko-match">✓ 97% cocok</div>
+              <div class="reko-tags">
+                <span class="reko-tag">Alam</span>
+                <span class="reko-tag">Fotografi</span>
+              </div>
+              <div class="reko-dist">📍 18 km · ⭐ 4.9</div>
+            </div>
+          </div>
+
+          <div class="reko-card" onclick="showScreen('detail')">
+            <div class="reko-thumb bg-tomok" style="display:flex;align-items:center;justify-content:center;font-size:36px">🏛️</div>
+            <div class="reko-info">
+              <div class="reko-name">Desa Tomok</div>
+              <div class="reko-match">✓ 94% cocok</div>
+              <div class="reko-tags">
+                <span class="reko-tag">Budaya</span>
+                <span class="reko-tag">Sejarah</span>
+              </div>
+              <div class="reko-dist">📍 2.4 km · ⭐ 4.8</div>
+            </div>
+          </div>
+
+          <div class="reko-card" onclick="showScreen('detail')">
+            <div class="reko-thumb bg-tele" style="display:flex;align-items:center;justify-content:center;font-size:36px">🔭</div>
+            <div class="reko-info">
+              <div class="reko-name">Menara Pandang Tele</div>
+              <div class="reko-match">✓ 91% cocok</div>
+              <div class="reko-tags">
+                <span class="reko-tag">Alam</span>
+                <span class="reko-tag">Fotografi</span>
+              </div>
+              <div class="reko-dist">📍 14 km · ⭐ 4.3</div>
+            </div>
+          </div>
+
+          <div class="reko-card" onclick="showScreen('detail')">
+            <div class="reko-thumb bg-museum" style="display:flex;align-items:center;justify-content:center;font-size:36px">🏛</div>
+            <div class="reko-info">
+              <div class="reko-name">Museum Batak TB Silalahi</div>
+              <div class="reko-match">✓ 88% cocok</div>
+              <div class="reko-tags">
+                <span class="reko-tag">Budaya</span>
+                <span class="reko-tag">Sejarah</span>
+              </div>
+              <div class="reko-dist">📍 22 km · ⭐ 4.7</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="showScreen('home',null,'home')"><div class="nav-icon">🗺️</div><div class="nav-label">Beranda</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('explore',null,'explore')"><div class="nav-icon">🔍</div><div class="nav-label">Jelajahi</div><div class="nav-dot"></div></div>
+        <div class="nav-item active" onclick="showScreen('reko',null,'reko')"><div class="nav-icon">✨</div><div class="nav-label">Rekomendasi</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('profile',null,'profile')"><div class="nav-icon">👤</div><div class="nav-label">Profil</div><div class="nav-dot"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ PROFIL ══════════════ -->
+    <div class="screen" id="screen-profile">
+      <div class="status-bar" style="position:absolute;top:0;left:0;right:0;z-index:20"><span>9:41</span><div class="status-icons"></div></div>
+      <div style="overflow-y:auto;flex:1;padding-bottom:80px">
+        <div class="profile-hero">
+          <div class="profile-avatar">G</div>
+          <div class="profile-name">Gregorius B. Sitindaon</div>
+          <div class="profile-email">gregoriusbugen@mail.ugm.ac.id</div>
+          <div class="profile-stats">
+            <div class="pstat"><div class="pstat-val">12</div><div class="pstat-lbl">Dikunjungi</div></div>
+            <div class="pstat"><div class="pstat-val">8</div><div class="pstat-lbl">Tersimpan</div></div>
+            <div class="pstat"><div class="pstat-val">5</div><div class="pstat-lbl">Ulasan</div></div>
+            <div class="pstat"><div class="pstat-val">3</div><div class="pstat-lbl">Cerita</div></div>
+          </div>
+        </div>
+
+        <div class="profile-body">
+          <div class="profile-section">
+            <div class="profile-section-title">🔖 Tersimpan</div>
+            <div class="bookmark-scroll">
+              <div class="bookmark-card" onclick="showScreen('detail')">
+                <div class="bookmark-thumb bg-sipiso" style="display:flex;align-items:center;justify-content:center;font-size:28px">💧</div>
+                <div class="bookmark-name">Sipiso-piso</div>
+              </div>
+              <div class="bookmark-card" onclick="showScreen('detail')">
+                <div class="bookmark-thumb bg-tomok" style="display:flex;align-items:center;justify-content:center;font-size:28px">🏛️</div>
+                <div class="bookmark-name">Desa Tomok</div>
+              </div>
+              <div class="bookmark-card" onclick="showScreen('detail')">
+                <div class="bookmark-thumb bg-parbaba" style="display:flex;align-items:center;justify-content:center;font-size:28px">⛵</div>
+                <div class="bookmark-name">Pantai Parbaba</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">⚙️ Pengaturan Aplikasi</div>
+            <div class="profile-menu-item">
+              <div class="menu-icon" style="background:#EBF8EE">🌐</div>
+              <div class="menu-text">
+                <div class="menu-title">Bahasa Narasi</div>
+                <div class="menu-subtitle">Indonesia · Aktif</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="profile-menu-item">
+              <div class="menu-icon" style="background:#FEF9EA">🔔</div>
+              <div class="menu-text">
+                <div class="menu-title">Notifikasi Lokasi</div>
+                <div class="menu-subtitle">Aktif saat mendekati destinasi</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="profile-menu-item">
+              <div class="menu-icon" style="background:#EEF0FD">📥</div>
+              <div class="menu-text">
+                <div class="menu-title">Mode Offline</div>
+                <div class="menu-subtitle">Unduh audio storytelling</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+            <div class="profile-menu-item">
+              <div class="menu-icon" style="background:#FEF0EB">🤖</div>
+              <div class="menu-text">
+                <div class="menu-title">Preferensi AI</div>
+                <div class="menu-subtitle">Alam, Budaya, Fotografi</div>
+              </div>
+              <div class="menu-arrow">›</div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <div class="profile-section-title">📊 Dashboard Pengelola</div>
+            <div class="profile-menu-item" style="background:linear-gradient(135deg,#EBF5FF,#F0F8FF);border:1px solid #C0D8F0">
+              <div class="menu-icon" style="background:var(--toba-mid)">📈</div>
+              <div class="menu-text">
+                <div class="menu-title" style="color:var(--toba-mid)">Akses Dashboard Pengelola</div>
+                <div class="menu-subtitle">Monitor kunjungan &amp; ulasan</div>
+              </div>
+              <div class="menu-arrow" style="color:var(--toba-mid)">›</div>
+            </div>
+          </div>
+
+          <div style="text-align:center;padding:10px 0 20px">
+            <div style="font-size:12px;color:var(--text-soft)">TobaStory v1.0.0 · Hackathon Build</div>
+            <div style="font-size:11px;color:var(--text-light);margin-top:4px">Microsoft Elevate Training Center · 2025</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="showScreen('home',null,'home')"><div class="nav-icon">🗺️</div><div class="nav-label">Beranda</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('explore',null,'explore')"><div class="nav-icon">🔍</div><div class="nav-label">Jelajahi</div><div class="nav-dot"></div></div>
+        <div class="nav-item" onclick="showScreen('reko',null,'reko')"><div class="nav-icon">✨</div><div class="nav-label">Rekomendasi</div><div class="nav-dot"></div></div>
+        <div class="nav-item active" onclick="showScreen('profile',null,'profile')"><div class="nav-icon">👤</div><div class="nav-label">Profil</div><div class="nav-dot"></div></div>
+      </div>
+    </div>
+
+  </div><!-- end phone -->
+</div><!-- end phone-wrap -->
+
+<script>
+  /* ── Init Waveform ── */
+  const wv = document.getElementById('waveform');
+  if (wv) {
+    const heights = [8,14,20,28,24,18,30,26,16,22,34,28,20,16,24,30,22,18,26,32,24,18,14,20,28,24,16,22,30,26,18,14,22,28,20,16,24,30,22,18];
+    heights.forEach((h, i) => {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar' + (i < 14 ? ' active' : '');
+      bar.style.cssText = `--h:${h}px; animation-delay:${(i * 0.05).toFixed(2)}s`;
+      if (i < 14) bar.style.height = h + 'px';
+      else bar.style.height = '6px';
+      wv.appendChild(bar);
+    });
+  }
+
+  /* ── Audio Simulation ── */
+  let playing = false, progress = 38, timer = null;
+  const totalSecs = 105;
+
+  function togglePlay() {
+    playing = !playing;
+    const btn = document.getElementById('playBtn');
+    btn.textContent = playing ? '⏸' : '▶';
+    if (playing) {
+      timer = setInterval(() => {
+        progress = Math.min(100, progress + 0.15);
+        document.getElementById('progressFill').style.width = progress + '%';
+        const elapsed = Math.round(progress / 100 * totalSecs);
+        const m = Math.floor(elapsed / 60), s = elapsed % 60;
+        document.getElementById('currentTime').textContent = m + ':' + String(s).padStart(2,'0');
+        if (progress >= 100) { clearInterval(timer); playing = false; btn.textContent = '▶'; progress = 0; }
+      }, 100);
+    } else clearInterval(timer);
+  }
+
+  /* ── Language Chips ── */
+  function switchLang(el) {
+    document.querySelectorAll('.lang-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* ── Save toggle ── */
+  let saved = false;
+  function toggleSave() {
+    saved = !saved;
+    document.getElementById('saveBtn').textContent = saved ? '❤️' : '🤍';
+  }
+
+  /* ── Preference Chips ── */
+  document.querySelectorAll('.pref-chip').forEach(c => {
+    c.addEventListener('click', () => c.classList.toggle('selected'));
+  });
+
+  /* ── Filter Chips ── */
+  document.querySelectorAll('.filter-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+    });
+  });
+
+  /* ── Screen Navigation ── */
+  function showScreen(name, sideBtn, navName) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const s = document.getElementById('screen-' + name);
+    if (s) s.classList.add('active');
+
+    if (sideBtn) {
+      document.querySelectorAll('.screen-nav-btn').forEach(b => b.classList.remove('active'));
+      sideBtn.classList.add('active');
+    } else {
+      const navMap = { home:'home', explore:'explore', detail:'explore', reko:'reko', profile:'profile' };
+      const mapped = navMap[name] || name;
+      document.querySelectorAll('.screen-nav-btn').forEach((b, i) => {
+        const labels = ['home','explore','detail','reko','profile'];
+        b.classList.toggle('active', labels[i] === name);
+      });
+    }
+  }
+</script>
+</body>
+</html>
